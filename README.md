@@ -54,16 +54,13 @@ If you are evaluating this fork, prioritize the OpenClaw-mode notes in:
 
 ```bash
 # Clone
-git clone https://github.com/Purple-Horizons/openclaw-voice.git
+git clone https://github.com/ghicksla/openclaw-voice.git
 cd openclaw-voice
 
 # Install
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-
-# Optional: Install VAD support (better noise handling)
-pip install torch torchaudio
 
 # Configure (create .env from example)
 cp .env.example .env
@@ -81,10 +78,10 @@ One-liner for AI agents to self-install:
 
 ```bash
 cd /tmp && \
-git clone https://github.com/Purple-Horizons/openclaw-voice.git && \
+git clone https://github.com/ghicksla/openclaw-voice.git && \
 cd openclaw-voice && \
 python3 -m venv .venv && source .venv/bin/activate && \
-pip install -r requirements.txt torch torchaudio && \
+pip install -r requirements.txt && \
 PYTHONPATH=. ELEVENLABS_API_KEY="$ELEVENLABS_API_KEY" OPENAI_API_KEY="$OPENAI_API_KEY" \
   nohup python -m src.server.main > /tmp/voice-server.log 2>&1 &
 ```
@@ -104,7 +101,7 @@ PYTHONPATH=. ELEVENLABS_API_KEY="$ELEVENLABS_API_KEY" OPENAI_API_KEY="$OPENAI_AP
 | `OPENCLAW_GATEWAY_AGENT_ID` | No | `main` | Gateway agent id |
 | `OPENCLAW_PORT` | No | `8765` | Server port |
 | `OPENCLAW_STT_MODEL` | No | `base` | Whisper model size |
-| `OPENCLAW_STT_DEVICE` | No | `auto` | `auto` / `cpu` / `cuda` / `mps` |
+| `OPENCLAW_STT_DEVICE` | No | `auto` | `auto`, `cpu`, or `cuda`. `auto` uses CPU. |
 | `OPENCLAW_REQUIRE_AUTH` | No | `false` | Require API keys for clients |
 | `OPENCLAW_SESSION_GRACE_SECONDS` | No | `600` | Browser reconnect/resume window, clamped to one hour |
 
@@ -135,7 +132,8 @@ Turn behavior is configurable with:
 
 The Smart Turn inference path is adapted from
 [pipecat-ai/smart-turn](https://github.com/pipecat-ai/smart-turn) under its
-BSD-2-Clause license.
+BSD-2-Clause license. WebRTC VAD is installed with `requirements.txt` and does
+not need PyTorch.
 
 ### Mobile and Bluetooth Behavior
 
@@ -171,6 +169,10 @@ Use these only if your OpenClaw files are not in default locations.
 | `small` | Medium | Better | ~2GB | Clearer transcription |
 | `medium` | Slower | Great | ~5GB | Accuracy priority |
 | `large-v3-turbo` | Slow | Best | ~6GB | Maximum accuracy |
+
+On CPU, the reply transcript uses float32, beam size 1, and no VAD filter.
+Clips shorter than 8 seconds also skip noise reduction. CUDA keeps beam size 5,
+the VAD filter, and noise reduction.
 
 ### TTS Options
 
@@ -219,8 +221,9 @@ Add to your `openclaw.json`:
 
 ### Background Results and Reconnect Semantics (OpenClaw mode)
 
-When OpenClaw tasks run longer than a foreground voice turn, the server sends an
-immediate acknowledgement and tracks completion asynchronously. To keep delivery
+When an OpenClaw turn runs longer than the foreground wait, the server speaks a
+short acknowledgement and keeps the client in the working state until the spoken
+answer or a real failure. Completion is tracked asynchronously. To keep delivery
 reliable across websocket disconnects/reconnects, two local stores are used:
 
 - `OPENCLAW_VOICE_DELIVERY_DIR`: per-session JSON state for offsets, pending email-copy requests, and last spoken answer.

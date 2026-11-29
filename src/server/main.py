@@ -1398,7 +1398,7 @@ class Settings(BaseSettings):
 
     # STT
     stt_model: str = "base"  # tiny, base, small, medium, large-v3-turbo
-    stt_device: str = "auto"  # auto, cpu, cuda, mps
+    stt_device: str = "auto"  # auto, cpu, cuda. auto uses cpu.
 
     # TTS
     tts_model: str = "chatterbox"

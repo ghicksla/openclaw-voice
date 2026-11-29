@@ -37,7 +37,7 @@ That's it. Your voice gets transcribed locally, sent to your AI, and the respons
 If you're technical (or have an AI assistant that is):
 
 ```bash
-git clone https://github.com/Purple-Horizons/openclaw-voice.git
+git clone https://github.com/ghicksla/openclaw-voice.git
 cd openclaw-voice
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
@@ -82,7 +82,7 @@ OpenClaw Voice is MIT licensed. Fork it. Modify it. Run it on a Raspberry Pi. We
 ## Links
 
 - 🦞 **Website:** [openclawvoice.com](https://openclawvoice.com)
-- 📦 **GitHub:** [github.com/Purple-Horizons/openclaw-voice](https://github.com/Purple-Horizons/openclaw-voice)
+- 📦 **GitHub:** [github.com/ghicksla/openclaw-voice](https://github.com/ghicksla/openclaw-voice)
 - 🔧 **OpenClaw:** [openclaw.ai](https://openclaw.ai)
 
 ---

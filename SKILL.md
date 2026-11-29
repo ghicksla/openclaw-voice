@@ -53,7 +53,7 @@ Add to your `openclaw.json`:
 
 ```bash
 # Clone and setup
-git clone https://github.com/Purple-Horizons/openclaw-voice.git
+git clone https://github.com/ghicksla/openclaw-voice.git
 cd openclaw-voice
 uv sync  # or pip install -r requirements.txt
 
