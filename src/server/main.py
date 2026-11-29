@@ -2136,20 +2136,15 @@ async def websocket_endpoint(websocket: WebSocket):
                     )
                     track_background_task(background_task)
 
-                    # Complete this acknowledgement as its own turn. The
-                    # detached task and session watcher deliver the answer in
-                    # a later turn, rather than appending it to this TTS queue.
+                    # Flush the standby phrase, then leave the client in the
+                    # working state. Sending response_complete and idle here
+                    # makes the turn look finished while the gateway call is
+                    # still running. The detached monitor speaks the answer
+                    # or a failure and completes the turn then.
                     await tts_queue.put(None)
                     await tts_task
                     active_tts_task = None
                     await asyncio.sleep(0.5)
-                    await websocket.send_json(
-                        {
-                            "type": "response_complete",
-                            "text": full_response,
-                        }
-                    )
-                    await websocket.send_json({"type": "state", "state": "idle"})
                     logger.info("Foreground voice turn handed off to background delivery.")
                     return
                 raw_stream_chars = len(response_text)
